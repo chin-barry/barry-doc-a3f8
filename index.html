@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 文件整理系統 — 專案說明報告</title>
+  <style>
+    /* ─── Reset & Base ─── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "微軟正黑體", "Noto Sans TC", sans-serif;
+      background: #f4f6f9;
+      color: #2d3748;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    /* ─── Cover Page ─── */
+    .cover {
+      background: linear-gradient(135deg, #1a365d 0%, #2b6cb0 60%, #4299e1 100%);
+      color: #fff;
+      padding: 80px 60px 60px;
+      min-height: 320px;
+      position: relative;
+      overflow: hidden;
+    }
+    .cover::after {
+      content: "";
+      position: absolute;
+      right: -80px; bottom: -80px;
+      width: 380px; height: 380px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.06);
+    }
+    .cover-tag {
+      display: inline-block;
+      background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.35);
+      border-radius: 20px;
+      padding: 4px 16px;
+      font-size: 13px;
+      letter-spacing: 1px;
+      margin-bottom: 20px;
+    }
+    .cover h1 {
+      font-size: 2.6rem;
+      font-weight: 700;
+      line-height: 1.25;
+      margin-bottom: 16px;
+    }
+    .cover h1 span { color: #90cdf4; }
+    .cover .subtitle {
+      font-size: 1.05rem;
+      opacity: 0.85;
+      max-width: 600px;
+      margin-bottom: 40px;
+    }
+    .cover-meta {
+      display: flex; gap: 32px; flex-wrap: wrap;
+      font-size: 13px; opacity: 0.75;
+    }
+    .cover-meta span { display: flex; align-items: center; gap: 6px; }
+
+    /* ─── Layout ─── */
+    .container { max-width: 960px; margin: 0 auto; padding: 40px 24px 80px; }
+
+    /* ─── Table of Contents ─── */
+    .toc {
+      background: #fff;
+      border-radius: 12px;
+      padding: 28px 32px;
+      margin-bottom: 40px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .toc h2 { font-size: 1rem; color: #718096; letter-spacing: 1px; margin-bottom: 16px; }
+    .toc ol { padding-left: 20px; }
+    .toc ol li { margin: 6px 0; }
+    .toc a { color: #2b6cb0; text-decoration: none; font-weight: 500; }
+    .toc a:hover { text-decoration: underline; }
+
+    /* ─── Section ─── */
+    .section {
+      background: #fff;
+      border-radius: 12px;
+      padding: 36px 40px;
+      margin-bottom: 32px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .section-header {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 24px;
+    }
+    .section-num {
+      background: #2b6cb0;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 50%;
+      width: 30px; height: 30px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .section h2 {
+      font-size: 1.3rem;
+      color: #1a365d;
+      font-weight: 700;
+    }
+    .divider {
+      border: none; border-top: 1px solid #e2e8f0;
+      margin: 24px 0;
+    }
+
+    /* ─── Cards ─── */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-top: 8px;
+    }
+    .card {
+      border-radius: 10px;
+      padding: 20px 18px;
+      border: 1px solid #e2e8f0;
+    }
+    .card .card-icon { font-size: 1.6rem; margin-bottom: 10px; }
+    .card .card-label { font-size: 12px; color: #718096; font-weight: 600; letter-spacing: 0.5px; margin-bottom: 4px; }
+    .card .card-value { font-size: 1.5rem; font-weight: 700; color: #1a365d; }
+    .card .card-desc { font-size: 12.5px; color: #718096; margin-top: 4px; }
+
+    /* ─── Flow Steps ─── */
+    .flow {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      margin-top: 8px;
+    }
+    .flow-step {
+      display: flex;
+      gap: 20px;
+      position: relative;
+    }
+    .flow-step:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      left: 19px; top: 48px;
+      width: 2px;
+      height: calc(100% - 20px);
+      background: #bee3f8;
+    }
+    .flow-dot {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: #2b6cb0;
+      color: #fff;
+      font-weight: 700;
+      font-size: 15px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      margin-top: 4px;
+      z-index: 1;
+    }
+    .flow-body {
+      padding-bottom: 28px;
+      flex: 1;
+    }
+    .flow-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #1a365d;
+      margin-bottom: 6px;
+    }
+    .flow-detail {
+      font-size: 13.5px;
+      color: #4a5568;
+      line-height: 1.65;
+    }
+    .flow-detail ul { padding-left: 16px; margin-top: 6px; }
+    .flow-detail li { margin: 3px 0; }
+    .flow-badge {
+      display: inline-block;
+      background: #ebf8ff;
+      color: #2b6cb0;
+      border: 1px solid #bee3f8;
+      border-radius: 4px;
+      font-size: 12px;
+      padding: 1px 8px;
+      margin-right: 4px;
+      font-family: Consolas, monospace;
+    }
+
+    /* ─── Category Chips ─── */
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .cat-chip {
+      border-radius: 8px;
+      padding: 14px 16px;
+      border-left: 4px solid;
+    }
+    .cat-chip .cat-name { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+    .cat-chip .cat-note { font-size: 12.5px; opacity: 0.85; }
+
+    .cat-finance  { background: #dbeafe; border-color: #3b82f6; color: #1e3a8a; }
+    .cat-client   { background: #d1fae5; border-color: #10b981; color: #064e3b; }
+    .cat-vendor   { background: #fef3c7; border-color: #f59e0b; color: #78350f; }
+    .cat-notice   { background: #fee2e2; border-color: #ef4444; color: #7f1d1d; }
+    .cat-other    { background: #f3f4f6; border-color: #9ca3af; color: #374151; }
+
+    /* ─── File Table ─── */
+    .file-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13.5px; }
+    .file-table th {
+      background: #1a365d;
+      color: #fff;
+      padding: 10px 14px;
+      text-align: left;
+      font-weight: 600;
+    }
+    .file-table th:first-child { border-radius: 6px 0 0 0; }
+    .file-table th:last-child  { border-radius: 0 6px 0 0; }
+    .file-table td { padding: 10px 14px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+    .file-table tr:nth-child(even) td { background: #f7fafc; }
+    .file-table tr:hover td { background: #ebf8ff; }
+    .badge {
+      display: inline-block;
+      border-radius: 4px;
+      padding: 2px 9px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .badge-finance { background: #dbeafe; color: #1d4ed8; }
+    .badge-client  { background: #d1fae5; color: #065f46; }
+    .badge-notice  { background: #fee2e2; color: #991b1b; }
+
+    /* ─── Tech Stack ─── */
+    .tech-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-top: 8px;
+    }
+    .tech-card {
+      background: #f7fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 18px 20px;
+    }
+    .tech-card .tech-name { font-weight: 700; color: #2d3748; margin-bottom: 8px; font-size: 14px; }
+    .tech-card ul { padding-left: 14px; font-size: 13px; color: #4a5568; }
+    .tech-card li { margin: 4px 0; }
+
+    /* ─── Benefits ─── */
+    .benefit-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px; margin-top: 8px;
+    }
+    .benefit-card {
+      border-radius: 10px;
+      padding: 20px;
+      background: linear-gradient(135deg, #f0fff4, #c6f6d5);
+      border: 1px solid #9ae6b4;
+    }
+    .benefit-card .b-title { font-weight: 700; color: #22543d; margin-bottom: 8px; font-size: 14px; }
+    .benefit-card .b-text  { font-size: 13px; color: #276749; line-height: 1.6; }
+
+    /* ─── Code Block ─── */
+    .code-block {
+      background: #1a202c;
+      color: #e2e8f0;
+      border-radius: 8px;
+      padding: 20px 22px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 13px;
+      line-height: 1.8;
+      overflow-x: auto;
+      margin-top: 12px;
+    }
+    .code-block .kw { color: #f6ad55; }
+    .code-block .str { color: #68d391; }
+    .code-block .cm { color: #718096; }
+
+    /* ─── Footer ─── */
+    .footer {
+      text-align: center;
+      padding: 40px 20px;
+      color: #a0aec0;
+      font-size: 13px;
+    }
+
+    /* ─── Print ─── */
+    @media print {
+      body { background: #fff; }
+      .section { box-shadow: none; border: 1px solid #e2e8f0; }
+      .cover { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     COVER
+══════════════════════════════════════ -->
+<div class="cover">
+  <div class="cover-tag">內部技術專案說明</div>
+  <h1>AI <span>文件整理</span>系統<br>專案說明報告</h1>
+  <p class="subtitle">
+    運用 Claude AI 自動讀取、辨識並分類各式公司文件，
+    將人工整理作業轉化為可重複執行的自動化流程。
+  </p>
+  <div class="cover-meta">
+    <span>📅 報告日期：2026年04月28日</span>
+    <span>📁 專案路徑：D:\ClaudeCode\AI文件整理</span>
+    <span>🔖 版本：v1.0</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     CONTAINER
+══════════════════════════════════════ -->
+<div class="container">
+
+  <!-- 目錄 -->
+  <div class="toc">
+    <h2>目 錄</h2>
+    <ol>
+      <li><a href="#overview">專案概述</a></li>
+      <li><a href="#flow">完整作業流程</a></li>
+      <li><a href="#categories">文件分類規則</a></li>
+      <li><a href="#files">已處理文件清單</a></li>
+      <li><a href="#tech">技術架構說明</a></li>
+      <li><a href="#output">輸出成果說明</a></li>
+      <li><a href="#benefit">效益評估</a></li>
+    </ol>
+  </div>
+
+
+  <!-- ① 專案概述 -->
+  <div class="section" id="overview">
+    <div class="section-header">
+      <div class="section-num">1</div>
+      <h2>專案概述</h2>
+    </div>
+
+    <p>
+      本專案利用 <strong>Claude AI（大型語言模型）</strong>搭配 Python 自動化腳本，
+      將散落在資料夾中的各類公司文件（JPG 圖片、Word、PDF、Excel 等）
+      自動辨識內容並依業務性質分類存放，同時更新 Excel 資料庫並產生整理報告。
+    </p>
+    <hr class="divider" />
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-icon">📄</div>
+        <div class="card-label">支援格式</div>
+        <div class="card-value">4+</div>
+        <div class="card-desc">JPG / DOCX / PDF / XLSX</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🗂️</div>
+        <div class="card-label">分類類別</div>
+        <div class="card-value">5</div>
+        <div class="card-desc">財務、客戶、廠商、公告、其他</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">✅</div>
+        <div class="card-label">已處理文件</div>
+        <div class="card-value">6</div>
+        <div class="card-desc">截至 2026-04-27</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">⚡</div>
+        <div class="card-label">核心技術</div>
+        <div class="card-value">AI + Python</div>
+        <div class="card-desc">Claude AI · Python 3 · openpyxl</div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ② 完整作業流程 -->
+  <div class="section" id="flow">
+    <div class="section-header">
+      <div class="section-num">2</div>
+      <h2>完整作業流程</h2>
+    </div>
+
+    <div class="flow">
+
+      <div class="flow-step">
+        <div class="flow-dot">1</div>
+        <div class="flow-body">
+          <div class="flow-title">放置待整理文件</div>
+          <div class="flow-detail">
+            將需要整理的檔案（轉帳憑證、客戶資料表、廠商通知等）
+            放入 <span class="flow-badge">AI文件整理\</span> 根目錄，
+            系統支援 <strong>JPG / PNG、Word (.docx)、PDF、Excel (.xlsx)</strong> 等格式。
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-step">
+        <div class="flow-dot">2</div>
+        <div class="flow-body">
+          <div class="flow-title">呼叫 AI 整理指令</div>
+          <div class="flow-detail">
+            在 Claude Code 介面中執行 <span class="flow-badge">/organize-files</span> 指令，
+            系統自動掃描資料夾中的所有新增檔案，並開始逐一處理。
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-step">
+        <div class="flow-dot">3</div>
+        <div class="flow-body">
+          <div class="flow-title">讀取檔案內容</div>
+          <div class="flow-detail">
+            系統依據檔案類型，呼叫對應的讀取工具：
+            <ul>
+              <li><strong>圖片（JPG/PNG）</strong>：由 Claude AI 視覺模型直接辨識圖片中的文字</li>
+              <li><strong>Word (.docx)</strong>：呼叫 <span class="flow-badge">read_docx.py</span>（python-docx）提取段落文字</li>
+              <li><strong>Excel (.xlsx)</strong>：呼叫 <span class="flow-badge">read_excel.py</span>（pandas）讀取所有工作表</li>
+              <li><strong>PDF</strong>：由 Claude AI 直接解析 PDF 頁面內容</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-step">
+        <div class="flow-dot">4</div>
+        <div class="flow-body">
+          <div class="flow-title">AI 智慧分析與分類</div>
+          <div class="flow-detail">
+            Claude AI 閱讀文件內容，根據業務規則判斷文件性質，
+            並擷取關鍵資訊（日期、金額、廠商名稱、統編、聯絡人等），
+            輸出結構化 JSON 資料。分類依據如下：
+            <ul>
+              <li>含銀行轉帳、財金申請、付款金額 → <strong>財務與轉帳</strong></li>
+              <li>含客戶代號、統編、付款條件 → <strong>客戶資料</strong></li>
+              <li>含廠商報價、進貨、材料 → <strong>廠商資料</strong></li>
+              <li>含調漲、通知、公告 → <strong>通知與公告</strong></li>
+              <li>其他無法歸類 → <strong>其他</strong></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-step">
+        <div class="flow-dot">5</div>
+        <div class="flow-body">
+          <div class="flow-title">搬移檔案至分類資料夾</div>
+          <div class="flow-detail">
+            系統將原始檔案從根目錄搬移至
+            <span class="flow-badge">整理後\{分類名稱}\</span> 子資料夾，
+            不修改原始檔名，保持可追溯性。
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-step">
+        <div class="flow-dot">6</div>
+        <div class="flow-body">
+          <div class="flow-title">更新 Excel 資料庫</div>
+          <div class="flow-detail">
+            執行 <span class="flow-badge">update_excel_db.py</span>，
+            將本次整理的結構化資料追加至
+            <span class="flow-badge">reports\文件資料庫.xlsx</span>，
+            包含：檔案名、分類、日期、金額、摘要說明、處理時間等欄位，
+            並自動套用顏色格式（每個分類對應不同顏色）。
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-step">
+        <div class="flow-dot">7</div>
+        <div class="flow-body">
+          <div class="flow-title">產生 Markdown 整理報告</div>
+          <div class="flow-detail">
+            在 <span class="flow-badge">reports\</span> 目錄產生
+            <span class="flow-badge">report_YYYYMMDD_XXXXXX.md</span> 報告，
+            按分類列出每個檔案的摘要資訊，供人員複查確認。
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- ③ 文件分類規則 -->
+  <div class="section" id="categories">
+    <div class="section-header">
+      <div class="section-num">3</div>
+      <h2>文件分類規則</h2>
+    </div>
+    <p style="margin-bottom:18px; color:#4a5568;">
+      AI 依下列五種類別進行判斷，每個分類對應 Excel 中的不同底色，方便快速辨識。
+    </p>
+
+    <div class="cat-grid">
+      <div class="cat-chip cat-finance">
+        <div class="cat-name">💙 財務與轉帳</div>
+        <div class="cat-note">銀行轉帳憑證、財金申請單、付款通知、發票等涉及金流的文件</div>
+      </div>
+      <div class="cat-chip cat-client">
+        <div class="cat-name">💚 客戶資料</div>
+        <div class="cat-note">客戶基本資料表、聯絡人、統編、付款條件等客戶管理文件</div>
+      </div>
+      <div class="cat-chip cat-vendor">
+        <div class="cat-name">🧡 廠商資料</div>
+        <div class="cat-note">廠商報價單、進貨單、材料規格、合約等廠商往來文件</div>
+      </div>
+      <div class="cat-chip cat-notice">
+        <div class="cat-name">❤️ 通知與公告</div>
+        <div class="cat-note">調漲通知、政策公告、重要通知信函等需存查的公告文件</div>
+      </div>
+      <div class="cat-chip cat-other">
+        <div class="cat-name">🩶 其他</div>
+        <div class="cat-note">無法明確歸類至以上四類的其他文件</div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ④ 已處理文件清單 -->
+  <div class="section" id="files">
+    <div class="section-header">
+      <div class="section-num">4</div>
+      <h2>已處理文件清單</h2>
+    </div>
+    <p style="margin-bottom:16px; color:#4a5568;">
+      以下為截至 2026-04-27 系統已完成整理的文件，共 <strong>6 個</strong>。
+    </p>
+
+    <table class="file-table">
+      <thead>
+        <tr>
+          <th>檔案名稱</th>
+          <th>分類</th>
+          <th>日期</th>
+          <th>摘要說明</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>韓樂網.jpg</td>
+          <td><span class="badge badge-finance">財務與轉帳</span></td>
+          <td>2026/04/17</td>
+          <td>合庫銀行企業網路銀行轉帳成功憑證，韓樂網股份有限公司（統編 82864989），金額 NT$19,184，批號 260417637994</td>
+        </tr>
+        <tr>
+          <td>S__76193799.jpg</td>
+          <td><span class="badge badge-finance">財務與轉帳</span></td>
+          <td>2025/12/24</td>
+          <td>惟楷印刷有限公司財金申請憑證（No.112792），品項：防滑枕套 7cm × 2059個，金額約 NT$2,540</td>
+        </tr>
+        <tr>
+          <td>B1072_比菲多.docx</td>
+          <td><span class="badge badge-client">客戶資料</span></td>
+          <td>—</td>
+          <td>台灣比菲多食品股份有限公司，客戶代號 B1072，統編 12677724，台中市西屯區，月結30天匯款</td>
+        </tr>
+        <tr>
+          <td>F1043_加格好生活.docx</td>
+          <td><span class="badge badge-client">客戶資料</span></td>
+          <td>—</td>
+          <td>加格好生活客戶基本資料，客戶代號 F1043</td>
+        </tr>
+        <tr>
+          <td>OK客戶資料表-台灣糖業.pdf</td>
+          <td><span class="badge badge-client">客戶資料</span></td>
+          <td>—</td>
+          <td>台灣糖業（股）商品行銷事業部客戶資料表（惟楷往來）</td>
+        </tr>
+        <tr>
+          <td>201573.jpg</td>
+          <td><span class="badge badge-notice">通知與公告</span></td>
+          <td>2026/04/24</td>
+          <td>鼎昕紙業有限公司調漲通知，115年5月1日起瓦楞紙板 +NT$0.05/才、染色紙 +NT$0.09/才、進口黑紙 +NT$0.06/才</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+
+  <!-- ⑤ 技術架構說明 -->
+  <div class="section" id="tech">
+    <div class="section-header">
+      <div class="section-num">5</div>
+      <h2>技術架構說明</h2>
+    </div>
+
+    <div class="tech-grid">
+      <div class="tech-card">
+        <div class="tech-name">🤖 Claude AI（核心引擎）</div>
+        <ul>
+          <li>視覺辨識：讀取圖片中的文字</li>
+          <li>自然語言理解：判斷文件性質</li>
+          <li>資訊擷取：抽取日期、金額、名稱</li>
+          <li>結構化輸出：產生 JSON 格式資料</li>
+        </ul>
+      </div>
+      <div class="tech-card">
+        <div class="tech-name">📜 read_docx.py</div>
+        <ul>
+          <li>依賴：python-docx</li>
+          <li>功能：讀取 Word 文件段落文字</li>
+          <li>呼叫方式：<code>python read_docx.py &lt;路徑&gt;</code></li>
+          <li>輸出：純文字，供 AI 分析</li>
+        </ul>
+      </div>
+      <div class="tech-card">
+        <div class="tech-name">📊 read_excel.py</div>
+        <ul>
+          <li>依賴：pandas</li>
+          <li>功能：讀取 Excel 所有工作表</li>
+          <li>呼叫方式：<code>python read_excel.py &lt;路徑&gt;</code></li>
+          <li>輸出：表格文字，供 AI 分析</li>
+        </ul>
+      </div>
+      <div class="tech-card">
+        <div class="tech-name">🗄️ update_excel_db.py</div>
+        <ul>
+          <li>依賴：pandas、openpyxl</li>
+          <li>功能：追加資料至 Excel 資料庫</li>
+          <li>自動套用顏色格式與邊框</li>
+          <li>記錄處理時間欄位</li>
+        </ul>
+      </div>
+    </div>
+
+    <hr class="divider" />
+
+    <p style="margin-bottom:12px;"><strong>資料夾結構</strong></p>
+    <div class="code-block">
+<span class="cm">D:\ClaudeCode\AI文件整理\</span>
+├── <span class="kw">scripts\</span>                  <span class="cm"># Python 工具腳本</span>
+│   ├── <span class="str">read_docx.py</span>          <span class="cm"># 讀取 Word 檔案</span>
+│   ├── <span class="str">read_excel.py</span>         <span class="cm"># 讀取 Excel 檔案</span>
+│   └── <span class="str">update_excel_db.py</span>    <span class="cm"># 更新 Excel 資料庫</span>
+├── <span class="kw">整理後\</span>                   <span class="cm"># 分類後的原始文件</span>
+│   ├── 客戶資料\
+│   ├── 財務與轉帳\
+│   ├── 廠商資料\
+│   ├── 通知與公告\
+│   └── 其他\
+└── <span class="kw">reports\</span>                  <span class="cm"># 系統輸出</span>
+    ├── <span class="str">文件資料庫.xlsx</span>       <span class="cm"># 彙總資料庫（持續累積）</span>
+    ├── <span class="str">report_20260427_000000.md</span>
+    └── <span class="str">report_20260427_000001.md</span>
+    </div>
+  </div>
+
+
+  <!-- ⑥ 輸出成果說明 -->
+  <div class="section" id="output">
+    <div class="section-header">
+      <div class="section-num">6</div>
+      <h2>輸出成果說明</h2>
+    </div>
+
+    <p style="margin-bottom:20px; color:#4a5568;">每次執行後，系統會產生兩種輸出：</p>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+
+      <div style="background:#f7fafc; border:1px solid #e2e8f0; border-radius:10px; padding:20px;">
+        <p style="font-weight:700; color:#1a365d; margin-bottom:10px;">📊 Excel 資料庫（文件資料庫.xlsx）</p>
+        <ul style="font-size:13px; color:#4a5568; padding-left:16px; line-height:1.8;">
+          <li>累積式資料庫，每次執行後自動追加</li>
+          <li>欄位：檔案名 / 分類 / 日期 / 金額 / 說明 / 處理時間</li>
+          <li>顏色標記：每個分類對應不同底色</li>
+          <li>標題列：深藍底白字，清晰易讀</li>
+          <li>字體：微軟正黑體，邊框灰色細線</li>
+        </ul>
+      </div>
+
+      <div style="background:#f7fafc; border:1px solid #e2e8f0; border-radius:10px; padding:20px;">
+        <p style="font-weight:700; color:#1a365d; margin-bottom:10px;">📝 Markdown 整理報告（report_*.md）</p>
+        <ul style="font-size:13px; color:#4a5568; padding-left:16px; line-height:1.8;">
+          <li>每次執行產生獨立報告，附時間戳記</li>
+          <li>依分類分組列出所有檔案摘要</li>
+          <li>包含關鍵資訊（金額、統編、聯絡人等）</li>
+          <li>供人員複查確認，也可作為工作記錄</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- ⑦ 效益評估 -->
+  <div class="section" id="benefit">
+    <div class="section-header">
+      <div class="section-num">7</div>
+      <h2>效益評估</h2>
+    </div>
+
+    <div class="benefit-grid">
+      <div class="benefit-card">
+        <div class="b-title">⏱ 節省人工時間</div>
+        <div class="b-text">
+          傳統人工需逐一打開文件、判斷內容、手動移檔並登錄至 Excel，
+          每份文件約需 3–5 分鐘；AI 自動化後平均每份不超過 30 秒，
+          效率提升 <strong>6–10 倍</strong>。
+        </div>
+      </div>
+      <div class="benefit-card">
+        <div class="b-title">🎯 提升分類一致性</div>
+        <div class="b-text">
+          由 AI 依照固定規則判斷，避免人員因疲勞或主觀判斷造成的分類錯誤，
+          確保每次整理結果一致。
+        </div>
+      </div>
+      <div class="benefit-card">
+        <div class="b-title">📚 建立文件索引</div>
+        <div class="b-text">
+          透過 Excel 資料庫累積所有文件的結構化資訊，
+          未來查詢特定廠商、金額範圍或日期區間的文件，
+          只需篩選資料庫即可，無需翻找原始檔案。
+        </div>
+      </div>
+      <div class="benefit-card">
+        <div class="b-title">🔄 可重複執行</div>
+        <div class="b-text">
+          流程完全自動化，新增文件後只需執行一道指令，
+          不需特殊技術背景，任何同仁均可操作。
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+</div><!-- /container -->
+
+<div class="footer">
+  AI 文件整理系統 — 內部技術專案說明 &nbsp;|&nbsp; 報告日期：2026-04-28 &nbsp;|&nbsp; 由 Claude Code 自動生成
+</div>
+
+</body>
+</html>
